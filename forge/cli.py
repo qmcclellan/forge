@@ -78,7 +78,7 @@ def validate_slug(slug: str) -> str:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="forge",
-        description="Local project scaffolding CLI for Friday.",
+        description="Local project scaffolding CLI.",
     )
 
     subparsers = parser.add_subparsers(dest="command")
@@ -478,6 +478,9 @@ def create_project(
         "project_slug": project_slug,
         "package_name": package_name,
         "description": description,
+        # Site-specific Nexus base URL for Maven/npm templates. Set
+        # FORGE_NEXUS_BASE_URL per host; the fallback is a local placeholder.
+        "nexus_base_url": (os.environ.get("FORGE_NEXUS_BASE_URL") or "http://localhost:8082").rstrip("/"),
     }
 
     optional_files: set[str] = set()

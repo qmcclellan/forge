@@ -75,7 +75,7 @@ This uploads:
 
 Nexus path:
 
-    http://10.0.0.236:8082/repository/raw-hosted/forge/templates/python-worker/0.1.1/
+    http://<nexus-host>:8082/repository/raw-hosted/forge/templates/python-worker/0.1.1/
 
 ## List approved templates
 
@@ -332,7 +332,7 @@ Validated source check:
 
 ## Nexus NFS archival note
 
-`forge template publish` also attempts to archive a copy of the packaged artifact and a publish receipt under `/mnt/veronica-nfs/devops/nexus/artifacts`. That mount is only present on hosts with the Veronica NFS share attached (for example, Friday). In environments without that mount (such as this Coder workspace), NFS archival is skipped with a `WARNING:` line, while the Nexus upload — the part that matters for template distribution — still completes and is verified independently through `template pull`.
+`forge template publish` also attempts to archive a copy of the packaged artifact and a publish receipt under `<nfs-mount>/devops/nexus/artifacts`. That mount is only present on hosts with the Veronica NFS share attached (for example, Friday). In environments without that mount (such as this Coder workspace), NFS archival is skipped with a `WARNING:` line, while the Nexus upload — the part that matters for template distribution — still completes and is verified independently through `template pull`.
 
 ## Current template catalog
 

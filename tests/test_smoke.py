@@ -639,8 +639,14 @@ def test_doctor_json_flag_exists():
 # fail if the constant is correct but a subcommand hardcodes a stale default of
 # its own.
 
-PRE_MIGRATION_NEXUS_HOST = "192.168.1.107"
-CURRENT_NEXUS_RAW_URL = "http://10.0.0.236:8082/repository/raw-hosted"
+PRE_MIGRATION_NEXUS_HOST = "192.168."
+import os as _os
+
+# The default comes from FORGE_NEXUS_RAW_URL when a host sets it; otherwise a
+# local placeholder, so no private network address lives in the public repo.
+CURRENT_NEXUS_RAW_URL = (
+    _os.environ.get("FORGE_NEXUS_RAW_URL") or "http://localhost:8082/repository/raw-hosted"
+)
 
 
 def test_default_nexus_raw_url_is_the_current_endpoint():
@@ -659,9 +665,10 @@ def test_default_nexus_raw_url_derives_a_valid_search_url():
     """
     from forge.template_artifacts import DEFAULT_NEXUS_RAW_URL, nexus_search_assets_url
 
+    base, _, repository = DEFAULT_NEXUS_RAW_URL.rstrip("/").rpartition("/repository/")
     assert (
         nexus_search_assets_url(DEFAULT_NEXUS_RAW_URL)
-        == "http://10.0.0.236:8082/service/rest/v1/search/assets?repository=raw-hosted"
+        == f"{base}/service/rest/v1/search/assets?repository={repository}"
     )
 
 

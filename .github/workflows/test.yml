@@ -1,6 +1,7 @@
-# CI for Forge pull requests targeting main.
+# CI for Forge: runs the test suite on pushes and pull requests to main.
 #
-# Trigger: pull_request to main only. No main-branch push trigger, no deploy,
+# Trigger: push and pull_request to main, so the public repo shows a current
+# test result. No deploy,
 # no image build, no secret-dependent step, no matrix, no caching, no lint,
 # coverage or release automation. This exists so a Forge pull request stops
 # reporting zero checks; it is not a CI platform.
@@ -24,6 +25,8 @@
 name: tests
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
 

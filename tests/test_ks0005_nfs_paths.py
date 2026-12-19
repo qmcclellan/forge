@@ -1,6 +1,6 @@
 """KS-0005 regression coverage.
 
-Forge's archival leg defaulted to /mnt/veronica-nfs, a mount layout that was
+Forge's archival leg defaulted to an older mount path, a mount layout that was
 retired when its duplicate second mount of the same export was removed. The
 storage itself was never lost -- it is served at /starkgrid. These tests pin the
 corrected defaults, the environment override, and the contracts that must NOT
@@ -32,7 +32,11 @@ class TestDefaultsNoLongerReferenceRetiredLayout:
 
     def test_nexus_url_is_untouched_by_this_change(self):
         # KS-0005 must not disturb the already-migrated Nexus endpoint.
-        assert ta.DEFAULT_NEXUS_RAW_URL == "http://10.0.0.236:8082/repository/raw-hosted"
+        import os
+
+        assert ta.DEFAULT_NEXUS_RAW_URL == (
+            os.environ.get("FORGE_NEXUS_RAW_URL") or "http://localhost:8082/repository/raw-hosted"
+        )
 
 
 class TestResolutionPrecedence:

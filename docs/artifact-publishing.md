@@ -1,15 +1,15 @@
-# Artifact Publishing with Friday Nexus
+# Artifact Publishing with the lab Nexus
 
-Forge-generated projects can be built, tested, packaged, and published into the Friday Nexus artifact hub.
+Forge-generated projects can be built, tested, packaged, and published into the the lab Nexus artifact hub.
 
-## Friday artifact hub
+## Lab artifact hub
 
-Nexus runs on Friday:
+Nexus runs on the lab build server:
 
-- Nexus UI: http://10.0.0.236:8082
-- Docker registry: 10.0.0.236:5000
-- PyPI hosted: http://10.0.0.236:8082/repository/pypi-hosted/
-- Raw hosted: http://10.0.0.236:8082/repository/raw-hosted/
+- Nexus UI: http://<nexus-host>:8082
+- Docker registry: <nexus-host>:5000
+- PyPI hosted: http://<nexus-host>:8082/repository/pypi-hosted/
+- Raw hosted: http://<nexus-host>:8082/repository/raw-hosted/
 
 ## Validated repositories
 
@@ -37,14 +37,14 @@ Expected output:
       <package-name>-0.1.0.tar.gz
       <package-name>-0.1.0-py3-none-any.whl
 
-Upload to Friday Nexus:
+Upload to the lab Nexus:
 
     python -m twine upload \
-      --repository-url http://192.168.1.107:8082/repository/pypi-hosted/ \
+      --repository-url http://<nexus-host>:8082/repository/pypi-hosted/ \
       -u admin \
       dist/*
 
-## Install a Python package from Friday Nexus
+## Install a Python package from the lab Nexus
 
 Use a clean virtual environment:
 
@@ -59,8 +59,8 @@ Use a clean virtual environment:
 Install from Nexus:
 
     python -m pip install \
-      --index-url http://192.168.1.107:8082/repository/pypi-hosted/simple/ \
-      --trusted-host 192.168.1.107 \
+      --index-url http://<nexus-host>:8082/repository/pypi-hosted/simple/ \
+      --trusted-host <nexus-host> \
       <package-name>
 
 Run the package:
@@ -69,19 +69,19 @@ Run the package:
 
 ## Publish a Docker image
 
-Friday Docker is configured to trust the local Nexus Docker registry:
+The build server's Docker is configured to trust the local Nexus Docker registry:
 
-    192.168.1.107:5000
+    <nexus-host>:5000
 
 Build, tag, and push:
 
     docker build -t <project-name>:local .
-    docker tag <project-name>:local 192.168.1.107:5000/forge/<project-name>:0.1.0
-    docker push 192.168.1.107:5000/forge/<project-name>:0.1.0
+    docker tag <project-name>:local <nexus-host>:5000/forge/<project-name>:0.1.0
+    docker push <nexus-host>:5000/forge/<project-name>:0.1.0
 
 Pull back from Nexus:
 
-    docker pull 192.168.1.107:5000/forge/<project-name>:0.1.0
+    docker pull <nexus-host>:5000/forge/<project-name>:0.1.0
 
 ## Upload raw evidence
 
@@ -91,16 +91,16 @@ Use raw-hosted for logs, reports, benchmark summaries, release notes, and other 
 
     curl -u admin \
       --upload-file /tmp/forge-nexus-smoke.txt \
-      http://192.168.1.107:8082/repository/raw-hosted/forge/smoke/forge-nexus-smoke.txt
+      http://<nexus-host>:8082/repository/raw-hosted/forge/smoke/forge-nexus-smoke.txt
 
 Download it back:
 
     curl -u admin \
-      http://192.168.1.107:8082/repository/raw-hosted/forge/smoke/forge-nexus-smoke.txt
+      http://<nexus-host>:8082/repository/raw-hosted/forge/smoke/forge-nexus-smoke.txt
 
 ## Validated smoke tests
 
-The Friday Nexus artifact hub has been validated with:
+The the lab Nexus artifact hub has been validated with:
 
 - Raw artifact upload/download
 - Docker image push/pull
@@ -110,32 +110,32 @@ The Friday Nexus artifact hub has been validated with:
 
 ## Storage policy
 
-Use local Friday disk for live Nexus data:
+Use the build server's local disk for live Nexus data:
 
     /srv/devops/nexus/data
 
-Use Veronica NFS for backups, archive exports, manifests, and StarkGrid-ingestable evidence:
+Use the NFS share for backups, archive exports, manifests, and StarkGrid-ingestable evidence:
 
-    /mnt/veronica-nfs/devops/nexus/artifacts
-    /mnt/veronica-nfs/devops/nexus/backups
-    /mnt/veronica-nfs/devops/nexus/manifests
-    /mnt/veronica-nfs/ingest/devops-artifacts
+    <nfs-mount>/devops/nexus/artifacts
+    <nfs-mount>/devops/nexus/backups
+    <nfs-mount>/devops/nexus/manifests
+    <nfs-mount>/ingest/devops-artifacts
 
 Do not put active Nexus data directly on NFS unless the mount is proven stable and performant. Artifact managers and embedded databases behave better on local disk.
 
 ## NFS smoke manifest
 
-Friday can write a Nexus smoke manifest to Veronica NFS with:
+The build server can write a Nexus smoke manifest to the NFS share with:
 
     /srv/devops/nexus/bin/nexus-nfs-smoke.sh
 
 The script writes a timestamped manifest to:
 
-    /mnt/veronica-nfs/devops/nexus/manifests
+    <nfs-mount>/devops/nexus/manifests
 
 It also copies the manifest into the StarkGrid ingest-ready lane:
 
-    /mnt/veronica-nfs/ingest/devops-artifacts
+    <nfs-mount>/ingest/devops-artifacts
 
 ## Forge template artifact packaging
 
@@ -163,15 +163,15 @@ The manifest records:
 
 The validated Python worker template was published to Nexus raw-hosted at:
 
-    http://192.168.1.107:8082/repository/raw-hosted/forge/templates/python-worker/0.1.0/
+    http://<nexus-host>:8082/repository/raw-hosted/forge/templates/python-worker/0.1.0/
 
 The archived NFS copy is stored at:
 
-    /mnt/veronica-nfs/devops/nexus/artifacts/forge/templates/python-worker/0.1.0/
+    <nfs-mount>/devops/nexus/artifacts/forge/templates/python-worker/0.1.0/
 
 The StarkGrid ingest-ready evidence is stored at:
 
-    /mnt/veronica-nfs/ingest/devops-artifacts/
+    <nfs-mount>/ingest/devops-artifacts/
 
 ## Forge template pull from Nexus
 

@@ -10,8 +10,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 
-DEFAULT_NEXUS_RAW_URL = "http://10.0.0.236:8082/repository/raw-hosted"
-# KS-0005: the retired "veronica" mount was a duplicate second mount of the
+# The Nexus raw repository is site-specific. Set FORGE_NEXUS_RAW_URL on each
+# host that uses Forge; the fallback is a local placeholder so no private
+# network address is committed to this public repository.
+NEXUS_RAW_URL_ENV = "FORGE_NEXUS_RAW_URL"
+DEFAULT_NEXUS_RAW_URL = os.environ.get(NEXUS_RAW_URL_ENV) or "http://localhost:8082/repository/raw-hosted"
+# KS-0005: an older, retired mount was a duplicate second mount of the
 # same export now served at /starkgrid. The storage was never lost; only these
 # defaults still named the old layout. Overridable by environment so a host
 # with a different mount point needs no code change.

@@ -2,7 +2,7 @@
 
 ## What Forge Does
 
-Forge is a local project scaffolding CLI for my Friday development node.
+Forge is a local project scaffolding CLI for my home-lab development server.
 
 It creates new projects from templates and can generate:
 
@@ -63,7 +63,7 @@ Forge includes several small but important engineering practices:
 ## STAR Story
 
 Situation:
-I needed to organize multiple portfolio and infrastructure projects on my Friday development node.
+I needed to organize multiple portfolio and infrastructure projects on my home-lab development server.
 
 Task:
 Create a repeatable scaffolding tool that could standardize new project setup.

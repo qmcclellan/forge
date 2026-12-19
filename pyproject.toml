@@ -1,7 +1,7 @@
 [project]
 name = "forge"
 version = "0.1.0"
-description = "Local project scaffolding CLI for Friday."
+description = "Local project scaffolding CLI with schema-driven templates."
 requires-python = ">=3.10"
 dependencies = []
 

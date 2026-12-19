@@ -1,5 +1,7 @@
 # Forge
 
+[![tests](https://github.com/qmcclellan/forge/actions/workflows/test.yml/badge.svg)](https://github.com/qmcclellan/forge/actions/workflows/test.yml)
+
 Forge is a CLI-first developer-platform tool for creating standardized project lanes with test scaffolding, documentation, Docker/Jenkins readiness, metadata receipts, local environment checks, and project inspection.
 
 ## What this demonstrates
@@ -21,7 +23,7 @@ It creates new projects from templates and standardizes:
 
 Reduce project startup friction and make every new project production-style from day one.
 
-Forge is intended for portfolio projects, internal tooling, and future Friday/Coder workspace workflows.
+Forge is intended for portfolio projects, internal tooling, and future Coder workspace workflows in my home lab. It also scaffolds supporting services for StarkGrid, my private document-ingestion platform (for example the SRE Log Pipeline).
 
 ## Current Features
 
@@ -58,19 +60,19 @@ Forge is intended for portfolio projects, internal tooling, and future Friday/Co
 
 ## Local Setup
 
-    cd ./generated-projects/forge
+    git clone https://github.com/qmcclellan/forge.git
+    cd forge
     python3 -m venv .venv
     source .venv/bin/activate
-    python -m pip install --upgrade pip
-    python -m pip install -e ".[dev]"
+    python3 -m pip install pytest
 
 ## Run Tests
 
-    python -m pytest
+    python3 -m pytest -q
 
-Expected:
+The suite runs on every push and pull request in GitHub Actions (see the badge above).
 
-    28 passed
+Test names and comments such as `KS-0016` refer to issue IDs in my private project backlog; each one marks a regression test for a fixed defect.
 
 ## Generated Python Worker Usage
 
@@ -104,12 +106,12 @@ It does not yet:
 
 ## Repository
 
-Private Gitea remote:
+Public mirror: https://github.com/qmcclellan/forge
 
-    git@github.com:example/forge.git
+Development happens in a private Git server in my home lab and is mirrored here.
 
 ## Artifact publishing
 
-Forge-generated projects can publish Python packages, Docker images, and raw evidence files into the Friday Nexus artifact hub.
+Forge-generated projects can publish Python packages, Docker images, and raw evidence files into a self-hosted Nexus artifact hub. Point Forge at your own Nexus with the `FORGE_NEXUS_RAW_URL` (template registry) and `FORGE_NEXUS_BASE_URL` (Maven/npm templates) environment variables; both default to `http://localhost:8082`.
 
 See `docs/artifact-publishing.md`.
