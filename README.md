@@ -2,116 +2,121 @@
 
 [![tests](https://github.com/qmcclellan/forge/actions/workflows/test.yml/badge.svg)](https://github.com/qmcclellan/forge/actions/workflows/test.yml)
 
-Forge is a CLI-first developer-platform tool for creating standardized project lanes with test scaffolding, documentation, Docker/Jenkins readiness, metadata receipts, local environment checks, and project inspection.
+**Forge is a command-line tool that starts new software projects the same, tested way every time.**
 
-## What this demonstrates
+One command gives you a working project: folder layout, README, runbook, a passing smoke test, and, if you ask for them, a Dockerfile, a Jenkins pipeline and a Git repository with its first commit. Forge also writes a small receipt into each project so you can check later how it was made.
 
-Forge demonstrates CLI-first internal developer tooling, repeatable scaffolding, test-backed automation, Docker/Jenkins readiness, Git workflow automation, local environment validation, and public-safe project documentation.
+I built it for my home lab, where I run several projects side by side (including supporting services for StarkGrid, my private document-intelligence platform). Case study: [quentinmcclellan.com/forge.html](https://quentinmcclellan.com/forge.html)
 
-It creates new projects from templates and standardizes:
+## Why it matters
 
-- folder layout
-- README files
-- runbooks
-- interview/demo documentation
-- pytest smoke tests
-- optional Git initialization
-- optional Docker scaffolding
-- optional Jenkins scaffolding
+Every new project used to start with the same hour of copying folders, test setup, Docker files and CI config, and each copy drifted a little. Forge turns that into one repeatable step, the way an internal developer platform team would for a company:
 
-## Goal
+- **Same shape every time.** Every project starts with tests, docs and a runbook, not "I'll add them later."
+- **Checked templates.** A template is only accepted after Forge renders a throwaway project from it and runs that project's own tests.
+- **Traceable output.** Each generated project carries a `.forge/project.json` receipt, and `forge project inspect` reports what a project has and what it's missing.
+- **No hidden dependencies.** Forge itself uses only the Python standard library.
 
-Reduce project startup friction and make every new project production-style from day one.
+## Try it in two minutes
 
-Forge is intended for portfolio projects, internal tooling, and future Coder workspace workflows in my home lab. It also scaffolds supporting services for StarkGrid, my private document-ingestion platform (for example the SRE Log Pipeline).
+Needs Python 3.10 or newer. Git and Docker are optional.
 
-## Current Features
+```bash
+git clone https://github.com/qmcclellan/forge.git
+cd forge
+python3 -m forge.cli doctor
+python3 -m forge.cli new "demo-worker" --template python-worker --output-dir ./generated-projects
+python3 -m forge.cli project inspect ./generated-projects/demo-worker
+```
 
-- forge doctor
-- forge project inspect <path>
-- generated .forge/project.json metadata receipts
-- Java Spring service template
-- Node dashboard template
-- Nexus-backed template package/publish/pull workflow
+Always pass `--output-dir`; the default points at a folder on my lab server.
 
-- `python-worker` template rendering
-- generated README
-- generated `.gitignore`
-- generated `pyproject.toml`
-- generated Python package under `src/`
-- generated smoke test under `tests/`
-- generated runbook under `docs/`
-- generated interview talk track under `docs/`
-- `--git-init`
-- `--with-docker`
-- `--with-jenkins`
-- `--remote-url`
+What `new` creates:
 
-## Example
+```text
+demo-worker/
+├── .forge/project.json        # receipt: template, slug, options, timestamp
+├── README.md
+├── docs/runbook.md
+├── docs/interview-talk-track.md
+├── pyproject.toml
+├── src/demo_worker/main.py
+└── tests/test_smoke.py
+```
 
-    python3 -m forge.cli new "sre-log-pipeline" \
-  --template python-worker \
-  --output-dir ./generated-projects \
-  --description "A small SRE-style log ingestion pipeline." \
-  --with-docker \
-  --with-jenkins \
-  --git-init \
-  --remote-url git@github.com:example/sre-log-pipeline.git
+Add `--with-docker`, `--with-jenkins`, `--git-init` and `--remote-url <url>` to get a Dockerfile and compose file, a Jenkinsfile, and a Git repository with a first commit and remote.
 
-## Local Setup
+## Commands
 
-    git clone https://github.com/qmcclellan/forge.git
-    cd forge
-    python3 -m venv .venv
-    source .venv/bin/activate
-    python3 -m pip install pytest
+| Command | What it does |
+| --- | --- |
+| `forge doctor [--json]` | Checks Python, Git, Docker, write access, templates and optional Nexus settings |
+| `forge new <name> --template <t>` | Creates a project from a template |
+| `forge project inspect <path>` | Reports which expected files and receipts a project has |
+| `forge template validate <t>` | Checks a template's structure, then renders and tests a sample project from it |
+| `forge template package / publish / pull` | Versions a template and moves it through a Nexus artifact repository, with checksum checks on pull |
+| `forge template list / info` | Shows templates available in the registry |
+| `forge template convert-coder <t>` | Turns the Node dashboard template into a Coder (Terraform) workspace definition, for one supported template shape |
 
-## Run Tests
+## Templates
 
-    python3 -m pytest -q
+| Template | Starts |
+| --- | --- |
+| `python-worker` | A Python background worker with pytest |
+| `python-cli` | A Python command-line tool with subcommands |
+| `python-fastapi-service` | A FastAPI HTTP service with a health endpoint and locked dependencies |
+| `node-api` | A Node.js HTTP API with no runtime dependencies |
+| `node-dashboard` | A Vite-style front-end dashboard |
+| `java-spring-service` | A Spring Boot-style service with Maven |
+| `java-batch-job` | A standalone Java batch job with Maven |
+| `docs-control-plane` | A documentation and planning repo: project registry, backlog, decisions, session workflows (no runtime code) |
 
-The suite runs on every push and pull request in GitHub Actions (see the badge above).
+## How it works
 
-Test names and comments such as `KS-0016` refer to issue IDs in my private project backlog; each one marks a regression test for a fixed defect.
+```mermaid
+flowchart LR
+    T[templates/NAME/<br/>template.json + *.tmpl] --> V[template validate]
+    T --> R[renderer]
+    CLI[forge CLI] --> R
+    R --> P[New project<br/>+ .forge/project.json]
+    CLI --> G[git_ops<br/>init, first commit, remote]
+    G --> P
+    P --> I[project inspect]
+    T --> A[template_artifacts<br/>package / publish / pull]
+    A <--> N[(Nexus<br/>artifact repo)]
+```
 
-## Generated Python Worker Usage
+- `forge/cli.py`: argument parsing and the command flow
+- `forge/renderer.py`: fills `*.tmpl` files with the project name, slug and options
+- `forge/template_artifacts.py`: packaging, publishing, pulling and validating templates
+- `forge/project_metadata.py` and `forge/project_inspector.py`: write and read the receipt
+- `forge/git_ops.py`: Git setup for new projects
+- `forge/doctor.py`: environment checks
+- `forge/coder_target.py`: the Coder/Terraform conversion
+- `forge/operational_artifact.py`: writes an evidence package from Forge validating its own templates (sample in `evidence/operational/`)
 
-Generated `python-worker` projects use a `src/` layout with setuptools package discovery.
-Install the generated project before running tests so imports resolve as a normal Python package:
+## Tests and CI
 
-    cd ./generated-projects/sre-log-pipeline
-    python -m pip install -e ".[dev]"
-    python -m pytest
-    python -m sre_log_pipeline.main
+```bash
+python3 -m pip install pytest
+python3 -m pytest -q
+```
 
-## Current Scope
+GitHub Actions runs the full pytest suite (about 250 tests) on every push and pull request to `main`; the badge above shows the latest result. Tests cover rendering, slug rules, Git error handling, receipts, template packaging and anonymous registry reads. Test names like `test_ks0017_...` point to issue IDs in my private backlog; each marks a regression test for a fixed defect.
 
-Forge is intentionally small and local-first.
+## Artifact publishing (optional)
 
-It does not yet:
+Templates and generated projects can publish packages, Docker images and evidence files to a self-hosted Nexus repository. Point Forge at your own Nexus with `FORGE_NEXUS_RAW_URL` (template registry) and `FORGE_NEXUS_BASE_URL` (Maven and npm templates). Both default to `http://localhost:8082`. Details: [docs/artifact-publishing.md](docs/artifact-publishing.md) and [docs/template-registry-runbook.md](docs/template-registry-runbook.md).
 
-- create Gitea repositories
-- push generated projects to remotes
-- create Jenkins jobs
-- create Coder workspaces
-- manage secrets
+## What it doesn't do yet
 
-## Roadmap
+Forge is small and local-first on purpose. It does not create remote repositories, push code, create Jenkins jobs, create Coder workspaces or manage secrets. Next on the list: a push workflow to my Git server, generated Jenkins job notes, and dev-container templates.
 
-- `--remote-url`
-- Gitea push workflow
-- generated Jenkins job notes
-- Coder/devcontainer templates
-- more templates
+## More
 
-## Repository
+- Case study: [quentinmcclellan.com/forge.html](https://quentinmcclellan.com/forge.html)
+- Runbook: [docs/runbook.md](docs/runbook.md)
+- Interview notes: [docs/interview-talk-track.md](docs/interview-talk-track.md)
+- Development happens on a private Git server in my home lab, and this repository is its public mirror.
 
-Public mirror: https://github.com/qmcclellan/forge
-
-Development happens in a private Git server in my home lab and is mirrored here.
-
-## Artifact publishing
-
-Forge-generated projects can publish Python packages, Docker images, and raw evidence files into a self-hosted Nexus artifact hub. Point Forge at your own Nexus with the `FORGE_NEXUS_RAW_URL` (template registry) and `FORGE_NEXUS_BASE_URL` (Maven/npm templates) environment variables; both default to `http://localhost:8082`.
-
-See `docs/artifact-publishing.md`.
+Built by [Quentin McClellan](https://quentinmcclellan.com).
